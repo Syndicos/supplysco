@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SupplyScout — Stop Overpaying for Restaurant Supplies</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#F5F0E8;color:#1C1C18;}
+.nav{background:#1A3D2B;padding:0 32px;height:56px;display:flex;align-items:center;gap:10px;}
+.nav-logo{font-size:16px;font-weight:700;color:white;display:flex;align-items:center;gap:8px;}
+.logo-m{width:26px;height:26px;background:#1D9E75;border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.logo-m svg{width:14px;height:14px;fill:#1A3D2B;}
+.nav-sp{flex:1;}
+.nav a{font-size:13px;color:rgba(255,255,255,0.6);text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:500;}
+.nav a:hover{color:white;background:rgba(255,255,255,0.1);}
+.nav .cta{background:#1D9E75;color:#0F2A1C;font-weight:700;border-radius:8px;padding:7px 16px;}
+.nav .cta:hover{background:#2DBF87;}
+
+.hero{padding:80px 32px 60px;text-align:center;max-width:700px;margin:0 auto;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:#1A3D2B;color:#D4F0E4;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:24px;}
+.dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+h1{font-size:clamp(36px,6vw,60px);font-weight:700;line-height:1.05;letter-spacing:-1.5px;color:#1A3D2B;margin-bottom:18px;}
+h1 em{font-style:italic;color:#C4511F;}
+.hero-sub{font-size:17px;color:#4A4A42;line-height:1.65;max-width:520px;margin:0 auto 36px;}
+.hero-sub strong{color:#1A3D2B;font-weight:600;}
+
+.form-card{background:white;border-radius:20px;padding:28px 32px;max-width:500px;margin:0 auto;box-shadow:0 8px 40px rgba(0,0,0,0.1);border:1px solid #E2DAC8;}
+.form-title{font-size:15px;font-weight:700;color:#1A3D2B;margin-bottom:4px;}
+.form-note{font-size:12px;color:#8A8A7E;margin-bottom:16px;}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+input.fi,select.fi{width:100%;padding:10px 12px;border:1.5px solid #E2DAC8;border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;background:#F5F0E8;color:#1C1C18;transition:border-color 0.15s;}
+input.fi:focus,select.fi:focus{border-color:#1D9E75;background:white;}
+input.fi::placeholder{color:#9A9A94;}
+.submit{width:100%;padding:12px;font-size:14px;font-weight:700;background:#1A3D2B;color:white;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px;transition:background 0.15s;}
+.submit:hover{background:#0F2A1C;}
+.fine{font-size:10px;color:#9A9A94;text-align:center;margin-top:8px;}
+.count-row{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #E2DAC8;}
+.avatars{display:flex;}
+.av{width:24px;height:24px;border-radius:50%;border:2px solid white;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:-6px;}
+.av:first-child{margin-left:0;}
+.count-text{font-size:11px;color:#8A8A7E;}
+.count-text strong{color:#1A3D2B;font-weight:700;}
+.success-msg{display:none;text-align:center;padding:20px 0;}
+.success-msg .big{font-size:36px;margin-bottom:8px;}
+.success-msg h3{font-size:18px;font-weight:700;color:#1A3D2B;margin-bottom:6px;}
+.success-msg p{font-size:13px;color:#4A4A42;line-height:1.6;}
+
+.proof{display:flex;justify-content:center;gap:40px;padding:40px 32px;flex-wrap:wrap;}
+.proof-item{text-align:center;}
+.proof-num{font-size:36px;font-weight:700;color:#1A3D2B;}
+.proof-label{font-size:11px;color:#8A8A7E;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;}
+
+.features{background:#1A3D2B;padding:60px 32px;}
+.features-inner{max-width:900px;margin:0 auto;}
+.features h2{font-size:30px;font-weight:700;color:white;text-align:center;margin-bottom:8px;}
+.features-sub{font-size:14px;color:rgba(255,255,255,0.5);text-align:center;margin-bottom:40px;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+.feat-card{background:rgba(255,255,255,0.05);border-radius:14px;padding:20px;}
+.feat-icon{font-size:24px;margin-bottom:10px;}
+.feat-title{font-size:14px;font-weight:700;color:white;margin-bottom:5px;}
+.feat-body{font-size:12px;color:rgba(255,255,255,0.5);line-height:1.6;}
+
+.bottom{padding:60px 32px;text-align:center;max-width:600px;margin:0 auto;}
+.bottom h2{font-size:28px;font-weight:700;color:#1A3D2B;margin-bottom:8px;}
+.bottom p{font-size:14px;color:#4A4A42;margin-bottom:24px;line-height:1.6;}
+.cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.cta-btn{padding:12px 24px;font-size:14px;font-weight:700;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;}
+.cta-primary{background:#1A3D2B;color:white;border:none;}
+.cta-primary:hover{background:#0F2A1C;}
+.cta-secondary{background:transparent;color:#1A3D2B;border:2px solid #1A3D2B;}
+.cta-secondary:hover{background:#1A3D2B;color:white;}
+
+footer{background:#0F2A1C;padding:24px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+footer .fl{font-size:14px;font-weight:700;color:white;display:flex;align-items:center;gap:8px;}
+footer p{font-size:11px;color:rgba(255,255,255,0.3);}
+footer a{font-size:11px;color:rgba(255,255,255,0.4);text-decoration:none;margin-left:16px;}
+footer a:hover{color:rgba(255,255,255,0.8);}
+
+@media(max-width:600px){.form-row2{grid-template-columns:1fr;}.proof{gap:24px;}.nav a.cta{display:none;}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="logo-m"><svg viewBox="0 0 14 14"><path d="M2 11 L7 3 L12 11 Z"/></svg></div>
+    SupplyScout
+  </div>
+  <div class="nav-sp"></div>
+  <a href="#features">Features</a>
+  <a href="/login">Sign in</a>
+  <a href="/signup" class="cta">Start free trial →</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge"><div class="dot"></div>Launching in Florida · Founding member spots open</div>
+  <h1>Stop paying <em>too much</em><br/>for your supplies.</h1>
+  <p class="hero-sub">SupplyScout gives independent restaurants <strong>real-time price comparison</strong> across every Florida supplier — with instant alerts when prices move.</p>
+
+  <div class="form-card">
+    <div id="form-state">
+      <div class="form-title">Join the founding member waitlist</div>
+      <div class="form-note">Lock in Growth plan at $59/mo forever — $30 off the standard rate.</div>
+      <div class="form-row2">
+        <input class="fi" id="wl-name" placeholder="Your name"/>
+        <input class="fi" id="wl-rest" placeholder="Restaurant name"/>
+      </div>
+      <input class="fi" id="wl-email" type="email" placeholder="Email address" style="width:100%;margin-bottom:8px;"/>
+      <div class="form-row2">
+        <input class="fi" id="wl-city" placeholder="City"/>
+        <select class="fi" id="wl-spend">
+          <option value="" disabled selected>Monthly food spend</option>
+          <option>Under $5,000</option>
+          <option>$5,000 – $15,000</option>
+          <option>$15,000 – $30,000</option>
+          <option>$30,000+</option>
+        </select>
+      </div>
+      <button class="submit" onclick="joinWaitlist()">Claim my founding member spot →</button>
+      <div class="fine">No credit card · Cancel anytime · Founding pricing locked for life</div>
+      <div class="count-row">
+        <div class="avatars">
+          <div class="av" style="background:#D4F0E4;color:#0F6E56;">MG</div>
+          <div class="av" style="background:#FBF0D0;color:#C49A2A;">TK</div>
+          <div class="av" style="background:#FAEADE;color:#C4511F;">SR</div>
+          <div class="av" style="background:#EBF3FC;color:#1A5FA8;">NB</div>
+          <div class="av" style="background:#D4F0E4;color:#0F6E56;">+</div>
+        </div>
+        <div class="count-text"><strong id="wl-count">147</strong> restaurants already on the waitlist</div>
+      </div>
+    </div>
+    <div class="success-msg" id="success-msg">
+      <div class="big">🎉</div>
+      <h3>You're on the list!</h3>
+      <p>We'll email you as soon as SupplyScout launches in your area. Your Growth plan is locked at <strong>$59/mo forever</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="proof">
+  <div class="proof-item"><div class="proof-num" id="p-suppliers">8</div><div class="proof-label">Florida suppliers</div></div>
+  <div class="proof-item"><div class="proof-num">$218</div><div class="proof-label">Avg monthly savings</div></div>
+  <div class="proof-item"><div class="proof-num" id="p-items">35</div><div class="proof-label">Ingredients tracked</div></div>
+  <div class="proof-item"><div class="proof-num" id="p-waitlist">147</div><div class="proof-label">On the waitlist</div></div>
+</div>
+
+<div class="features" id="features">
+  <div class="features-inner">
+    <h2>Everything a purchasing team would do.</h2>
+    <div class="features-sub">For $89/month instead of a $60,000 salary.</div>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">⇄</div><div class="feat-title">Real-time price comparison</div><div class="feat-body">Search any ingredient and see what every Florida supplier charges — ranked cheapest first. Your existing suppliers always shown at top.</div></div>
+      <div class="feat-card"><div class="feat-icon">🔔</div><div class="feat-title">Two-way price alerts</div><div class="feat-body">Set a ceiling and a floor. We watch your suppliers 24/7 and alert you the moment prices cross your thresholds.</div></div>
+      <div class="feat-card"><div class="feat-icon">⭐</div><div class="feat-title">Verified supplier ratings</div><div class="feat-body">Reviews from confirmed restaurant users only. Supplier scorecards showing on-time delivery and order accuracy.</div></div>
+      <div class="feat-card"><div class="feat-icon">👥</div><div class="feat-title">Group buying (Growth+)</div><div class="feat-body">Pool orders with nearby restaurants to unlock wholesale pricing. The savings large chains get — now available to you.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom">
+  <h2>Try it free for 14 days.</h2>
+  <p>No credit card required. See real supplier prices before you pay a cent. Cancel anytime.</p>
+  <div class="cta-row">
+    <a href="/signup" class="cta-btn cta-primary">Start free trial →</a>
+    <a href="/login" class="cta-btn cta-secondary">Sign in</a>
+  </div>
+</div>
+
+<footer>
+  <div class="fl">
+    <div class="logo-m"><svg viewBox="0 0 14 14"><path d="M2 11 L7 3 L12 11 Z"/></svg></div>
+    SupplyScout
+  </div>
+  <p>© 2026 SupplyScout · Launching in Florida</p>
+  <div>
+    <a href="/login">Restaurant login</a>
+    <a href="/supplier/login">Supplier portal</a>
+  </div>
+</footer>
+
+<script>
+fetch('/api/stats').then(r=>r.json()).then(d=>{
+  document.getElementById('p-suppliers').textContent = d.suppliers;
+  document.getElementById('p-items').textContent = d.items;
+  document.getElementById('p-waitlist').textContent = d.waitlist;
+  document.getElementById('wl-count').textContent = d.waitlist;
+});
+
+function joinWaitlist() {
+  const email = document.getElementById('wl-email').value.trim();
+  if(!email || !email.includes('@')){alert('Please enter a valid email address');return;}
+  fetch('/waitlist',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      email,
+      name:document.getElementById('wl-name').value,
+      restaurant_name:document.getElementById('wl-rest').value,
+      city:document.getElementById('wl-city').value,
+      monthly_spend:document.getElementById('wl-spend').value
+    })
+  }).then(r=>r.json()).then(d=>{
+    document.getElementById('form-state').style.display='none';
+    document.getElementById('success-msg').style.display='block';
+    if(d.count){
+      document.getElementById('p-waitlist').textContent = d.count;
+    }
+  });
+}
+</script>
+</body>
+</html>

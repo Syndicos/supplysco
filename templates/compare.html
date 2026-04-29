@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}Compare Prices — SupplyScout{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <div class="page-title">Price comparison</div>
+    <div class="page-sub">Search any ingredient to compare live prices across all Florida suppliers.</div>
+  </div>
+
+  <!-- Search bar -->
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;">
+      <input class="form-input" id="search-input" placeholder="Search ingredient (e.g. chicken breast, cherry tomatoes…)"
+             style="flex:1;min-width:200px;" value="{{ request.args.get('q','') }}" autocomplete="off"/>
+      <select class="form-select" id="category-filter" style="width:160px;">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-green" onclick="doSearch()">Search</button>
+    </div>
+  </div>
+
+  <!-- Category pills -->
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+    <button class="btn btn-sm btn-outline cat-pill active" onclick="setCat('',this)">All</button>
+    {% for cat in categories %}
+    <button class="btn btn-sm btn-outline cat-pill" onclick="setCat('{{ cat }}',this)">{{ cat }}</button>
+    {% endfor %}
+  </div>
+
+  <!-- Results -->
+  <div id="results-area">
+    <div style="text-align:center;padding:60px 20px;color:var(--text3);">
+      <div style="font-size:48px;margin-bottom:12px;">🔍</div>
+      <div style="font-size:16px;font-weight:600;color:var(--forest);margin-bottom:6px;">Search for an ingredient</div>
+      <div style="font-size:13px;">Type any ingredient above to compare live prices across all Florida suppliers.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Add alert modal -->
+<div class="modal-overlay" id="alert-modal">
+  <div class="modal">
+    <div class="modal-title">Set price alert</div>
+    <div class="modal-sub">We'll notify you when this ingredient crosses your threshold.</div>
+    <div class="form-group">
+      <label class="form-label">Ingredient</label>
+      <input class="form-input" id="alert-ingredient" readonly/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Alert type</label>
+        <select class="form-select" id="alert-type">
+          <option value="above">Alert if price goes ABOVE</option>
+          <option value="below">Alert if price drops BELOW</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Threshold price ($/lb)</label>
+        <input class="form-input" id="alert-threshold" type="number" step="0.01" placeholder="e.g. 2.50"/>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-green" onclick="saveAlert()">Set alert</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentResults = [];
+let currentCategory = '';
+
+// Auto-search if query param present
+window.addEventListener('DOMContentLoaded', ()=>{
+  const q = new URLSearchParams(window.location.search).get('q');
+  if(q){ document.getElementById('search-input').value = q; doSearch(); }
+});
+
+document.getElementById('search-input').addEventListener('keypress', e=>{
+  if(e.key==='Enter') doSearch();
+});
+
+function setCat(cat, btn) {
+  currentCategory = cat;
+  document.querySelectorAll('.cat-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('category-filter').value = cat;
+  doSearch();
+}
+
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  const cat = document.getElementById('category-filter').value;
+  const area = document.getElementById('results-area');
+  area.innerHTML = '<div class="spinner"></div>';
+  fetch(`/api/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}`)
+    .then(r=>r.json())
+    .then(data=>{ currentResults=data; renderResults(data); });
+}
+
+function renderResults(items) {
+  const area = document.getElementById('results-area');
+  if(!items.length){
+    area.innerHTML='<div style="text-align:center;padding:60px 20px;color:var(--text3);"><div style="font-size:32px;margin-bottom:8px;">🤷</div><div style="font-size:14px;font-weight:600;color:var(--forest);">No results found</div><div style="font-size:12px;margin-top:4px;">Try a different ingredient name</div></div>';
+    return;
+  }
+
+  // Group by ingredient name
+  const byName = {};
+  items.forEach(i=>{
+    if(!byName[i.item_name]) byName[i.item_name] = [];
+    byName[i.item_name].push(i);
+  });
+
+  let html = '';
+  Object.entries(byName).forEach(([name, suppliers])=>{
+    const best = suppliers[0];
+    const worst = suppliers[suppliers.length-1];
+    const savings = worst.price > 0 ? Math.round(((worst.price - best.price)/worst.price)*100) : 0;
+
+    html += `
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <div>
+            <div class="card-title" style="font-size:15px;">${name}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px;">
+              ${suppliers.length} supplier${suppliers.length>1?'s':''} ·
+              Best: $${best.price.toFixed(2)}/${best.unit} ·
+              ${savings>0?`<span style="color:var(--green);font-weight:600;">Save up to ${savings}% vs highest price</span>`:'Same price across suppliers'}
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="openAlertModal('${name}','${best.unit}','${best.price.toFixed(2)}')">
+            🔔 Set alert
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr>
+              <th>Supplier</th>
+              <th>Price</th>
+              <th>Min. order</th>
+              <th>Delivery</th>
+              <th>Rating</th>
+              <th>Location</th>
+              <th></th>
+            </tr></thead>
+            <tbody>`;
+
+    suppliers.forEach((s,idx)=>{
+      const isBest = idx===0;
+      const stars = renderStars(s.avg_rating);
+      html += `
+        <tr style="${isBest?'background:var(--green-light);':''}">
+          <td>
+            <div style="font-weight:600;color:var(--forest);">${s.supplier_name}</div>
+            <div style="font-size:11px;color:var(--text3);">${s.city}, FL</div>
+          </td>
+          <td>
+            <div style="font-size:16px;font-weight:700;color:${isBest?'var(--green2)':'var(--text)'};">
+              $${s.price.toFixed(2)}/${s.unit}
+              ${isBest?'<span class="tag tag-green" style="margin-left:4px;font-size:9px;">Best price</span>':''}
+            </div>
+          </td>
+          <td style="font-size:12px;">${s.min_order||'—'}</td>
+          <td style="font-size:12px;">${s.delivery_days===1?'Next day':s.delivery_days+' days'}</td>
+          <td>
+            <div class="stars stars-sm">${stars}</div>
+            <div style="font-size:10px;color:var(--text3);">${s.avg_rating>0?s.avg_rating.toFixed(1)+' ('+s.review_count+')':'No reviews'}</div>
+          </td>
+          <td style="font-size:12px;">${s.city}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="toggleContact('contact-${s.supplier_id}-${idx}')">
+              Contact
+            </button>
+          </td>
+        </tr>
+        <tr id="contact-${s.supplier_id}-${idx}" style="display:none;">
+          <td colspan="7" style="background:var(--bg);padding:0;">
+            <div style="padding:14px 18px;display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
+              <div>
+                <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;margin-bottom:4px;">Phone</div>
+                <div style="font-size:13px;font-weight:600;">
+                  ${s.phone&&s.phone!='See website'?`<a href="tel:${s.phone}" style="color:var(--green);">${s.phone}</a>`:'See website'}
+                </div>
+              </div>
+              <div>
+                <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;margin-bottom:4px;">Website</div>
+                <div style="font-size:13px;font-weight:600;">
+                  <a href="https://${s.website}" target="_blank" style="color:var(--green);">${s.website}</a>
+                </div>
+              </div>
+              <div style="flex:1;min-width:200px;">
+                <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;margin-bottom:4px;">About</div>
+                <div style="font-size:12px;color:var(--text2);line-height:1.5;">${s.description||''}</div>
+              </div>
+              ${s.reviews.length>0?`
+              <div style="flex:2;min-width:280px;">
+                <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;margin-bottom:6px;">Recent reviews</div>
+                ${s.reviews.map(r=>`
+                  <div style="background:white;border-radius:8px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                      <span class="stars" style="font-size:11px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+                      <span style="font-size:11px;color:var(--text3);">${r.restaurant} · ${r.date}</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--text2);">${r.text}</div>
+                  </div>`).join('')}
+              </div>`:'' }
+              ${s.phone&&s.phone!='See website'?`<button class="btn btn-green btn-sm" onclick="window.location='tel:${s.phone}'">📞 Call now</button>`:''}
+            </div>
+          </td>
+        </tr>`;
+    });
+
+    html += `</tbody></table></div></div>`;
+  });
+
+  area.innerHTML = `<div style="margin-bottom:8px;font-size:12px;color:var(--text3);font-weight:500;">${items.length} price${items.length>1?'s':''} found across ${Object.keys(byName).length} ingredient${Object.keys(byName).length>1?'s':''}</div>` + html;
+}
+
+function renderStars(rating) {
+  if(!rating) return '☆☆☆☆☆';
+  const full = Math.floor(rating);
+  const half = (rating-full)>=0.5?1:0;
+  const empty = 5-full-half;
+  return '★'.repeat(full)+(half?'½':'')+'☆'.repeat(empty);
+}
+
+function toggleContact(id) {
+  const row = document.getElementById(id);
+  row.style.display = row.style.display==='none' ? 'table-row' : 'none';
+}
+
+function openAlertModal(ingredient, unit, suggestedPrice) {
+  document.getElementById('alert-ingredient').value = ingredient;
+  document.getElementById('alert-threshold').value = suggestedPrice;
+  document.getElementById('alert-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('alert-modal').classList.remove('open');
+}
+
+function saveAlert() {
+  const data = {
+    ingredient_name: document.getElementById('alert-ingredient').value,
+    alert_type: document.getElementById('alert-type').value,
+    threshold: document.getElementById('alert-threshold').value,
+    unit: 'lb'
+  };
+  fetch('/api/alerts', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+    .then(r=>r.json())
+    .then(d=>{
+      closeModal();
+      showToast('Alert set! We\'ll notify you when prices move.');
+    });
+}
+</script>
+{% endblock %}

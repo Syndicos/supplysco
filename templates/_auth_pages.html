@@ -1,0 +1,141 @@
+<!-- LOGIN -->
+{% if page == 'login' %}
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sign in — SupplyScout</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>*{box-sizing:border-box;margin:0;padding:0;}body{background:#F5F0E8;font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.box{background:#FFFEF9;border-radius:20px;padding:40px;width:100%;max-width:400px;border:1px solid #E2DAC8;}
+.logo{font-size:22px;font-weight:700;color:#1A3D2B;text-align:center;margin-bottom:28px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.logo-m{width:30px;height:30px;background:#1D9E75;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-m svg{width:16px;height:16px;fill:#1A3D2B;}
+h2{font-size:20px;font-weight:700;color:#1A3D2B;margin-bottom:4px;}
+p{font-size:13px;color:#8A8A7E;margin-bottom:24px;}
+label{font-size:12px;font-weight:600;color:#4A4A42;display:block;margin-bottom:5px;}
+input{width:100%;padding:10px 12px;border:1.5px solid #E2DAC8;border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;transition:border-color 0.15s;}
+input:focus{border-color:#1D9E75;}
+.btn{width:100%;padding:11px;font-size:14px;font-weight:700;background:#1A3D2B;color:white;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;}
+.btn:hover{background:#0F2A1C;}
+.error{background:#FAEADE;color:#993C1D;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:14px;}
+.links{margin-top:20px;text-align:center;font-size:12px;color:#8A8A7E;}
+.links a{color:#1D9E75;font-weight:600;text-decoration:none;}
+.demo-box{background:#D4F0E4;border-radius:10px;padding:10px 12px;font-size:11px;color:#0F6E56;margin-bottom:16px;}
+.demo-box strong{font-weight:700;}
+</style></head><body>
+<div class="box">
+  <div class="logo"><div class="logo-m"><svg viewBox="0 0 16 16"><path d="M3 13 L8 4 L13 13 Z"/></svg></div>SupplyScout</div>
+  <h2>Welcome back</h2>
+  <p>Sign in to your restaurant account</p>
+  <div class="demo-box">🎯 <strong>Demo account:</strong> demo@demo.com / demo123</div>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="POST">
+    <label>Email address</label>
+    <input type="email" name="email" placeholder="you@restaurant.com" required/>
+    <label>Password</label>
+    <input type="password" name="password" placeholder="••••••••" required/>
+    <button type="submit" class="btn">Sign in →</button>
+  </form>
+  <div class="links">
+    Don't have an account? <a href="/signup">Create one free</a>
+    &nbsp;·&nbsp;
+    <a href="/supplier/login">Supplier portal →</a>
+  </div>
+</div>
+</body></html>
+{% endif %}
+
+{% if page == 'signup' %}
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Create account — SupplyScout</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>*{box-sizing:border-box;margin:0;padding:0;}body{background:#F5F0E8;font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.box{background:#FFFEF9;border-radius:20px;padding:40px;width:100%;max-width:440px;border:1px solid #E2DAC8;}
+.logo{font-size:22px;font-weight:700;color:#1A3D2B;text-align:center;margin-bottom:24px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.logo-m{width:30px;height:30px;background:#1D9E75;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.logo-m svg{width:16px;height:16px;fill:#1A3D2B;}
+h2{font-size:20px;font-weight:700;color:#1A3D2B;margin-bottom:4px;}
+p{font-size:13px;color:#8A8A7E;margin-bottom:20px;}
+label{font-size:12px;font-weight:600;color:#4A4A42;display:block;margin-bottom:5px;}
+input,select{width:100%;padding:10px 12px;border:1.5px solid #E2DAC8;border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:12px;transition:border-color 0.15s;background:white;color:#1C1C18;}
+input:focus,select:focus{border-color:#1D9E75;}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{width:100%;padding:11px;font-size:14px;font-weight:700;background:#1A3D2B;color:white;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;}
+.btn:hover{background:#0F2A1C;}
+.error{background:#FAEADE;color:#993C1D;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:14px;}
+.links{margin-top:16px;text-align:center;font-size:12px;color:#8A8A7E;}
+.links a{color:#1D9E75;font-weight:600;text-decoration:none;}
+.free-note{font-size:11px;color:#1D9E75;text-align:center;margin-top:8px;font-weight:600;}
+</style></head><body>
+<div class="box">
+  <div class="logo"><div class="logo-m"><svg viewBox="0 0 16 16"><path d="M3 13 L8 4 L13 13 Z"/></svg></div>SupplyScout</div>
+  <h2>Start saving on supplies</h2>
+  <p>Create your free restaurant account — 14-day trial, no card needed.</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="POST">
+    <div class="row">
+      <div><label>Your name *</label><input type="text" name="name" placeholder="Maria" required/></div>
+      <div><label>Restaurant name *</label><input type="text" name="restaurant_name" placeholder="Bella's Kitchen" required/></div>
+    </div>
+    <label>Email address *</label>
+    <input type="email" name="email" placeholder="you@restaurant.com" required/>
+    <label>Password *</label>
+    <input type="password" name="password" placeholder="Choose a password" required/>
+    <div class="row">
+      <div><label>City</label><input type="text" name="city" placeholder="Orlando"/></div>
+      <div><label>Monthly food spend</label>
+        <select name="monthly_spend">
+          <option value="">Select range</option>
+          <option>Under $5,000</option>
+          <option>$5,000 – $15,000</option>
+          <option>$15,000 – $30,000</option>
+          <option>$30,000+</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn">Create free account →</button>
+    <div class="free-note">✓ Free 14-day trial · No credit card required</div>
+  </form>
+  <div class="links">Already have an account? <a href="/login">Sign in</a></div>
+</div>
+</body></html>
+{% endif %}
+
+{% if page == 'supplier_login' %}
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Supplier Portal — SupplyScout</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>*{box-sizing:border-box;margin:0;padding:0;}body{background:#0F1712;font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.box{background:#1E2922;border-radius:20px;padding:40px;width:100%;max-width:400px;border:1px solid #2D3D34;}
+.logo{font-size:20px;font-weight:700;color:white;text-align:center;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.logo-m{width:28px;height:28px;background:#2DBF87;border-radius:7px;display:flex;align-items:center;justify-content:center;}
+.logo-m svg{width:14px;height:14px;fill:#0F1712;}
+.badge{text-align:center;font-size:11px;color:#2DBF87;font-weight:700;margin-bottom:24px;text-transform:uppercase;letter-spacing:0.06em;}
+h2{font-size:18px;font-weight:700;color:white;margin-bottom:4px;}
+p{font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:20px;}
+label{font-size:11px;font-weight:700;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;}
+input{width:100%;padding:10px 12px;border:1px solid #2D3D34;border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;background:#151D18;color:white;transition:border-color 0.15s;}
+input:focus{border-color:#2DBF87;}
+.btn{width:100%;padding:11px;font-size:13px;font-weight:700;background:#2DBF87;color:#0A1A0F;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn:hover{background:#3DCEA8;}
+.error{background:rgba(196,81,31,0.2);color:#E09060;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:14px;}
+.demo-box{background:rgba(45,191,135,0.1);border-radius:8px;padding:8px 12px;font-size:11px;color:rgba(45,191,135,0.8);margin-bottom:16px;border:1px solid rgba(45,191,135,0.2);}
+.links{margin-top:16px;text-align:center;font-size:12px;color:rgba(255,255,255,0.3);}
+.links a{color:#2DBF87;font-weight:600;text-decoration:none;}
+</style></head><body>
+<div class="box">
+  <div class="logo"><div class="logo-m"><svg viewBox="0 0 16 16"><path d="M3 13 L8 4 L13 13 Z"/></svg></div>SupplyScout</div>
+  <div class="badge">Supplier Portal</div>
+  <h2>Sign in to your supplier account</h2>
+  <p>Manage your catalog, update prices, and respond to restaurant enquiries.</p>
+  <div class="demo-box">🧑‍💼 <strong>Demo:</strong> info@quantum-distributors.com / supplier123</div>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="POST">
+    <label>Email address</label>
+    <input type="email" name="email" placeholder="you@yourbusiness.com" required/>
+    <label>Password</label>
+    <input type="password" name="password" placeholder="••••••••" required/>
+    <button type="submit" class="btn">Sign in →</button>
+  </form>
+  <div class="links"><a href="/login">← Restaurant login</a></div>
+</div>
+</body></html>
+{% endif %}

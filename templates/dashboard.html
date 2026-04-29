@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SupplyScout{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="page-title">Good morning, {{ session.user_name }} 👋</div>
+        <div class="page-sub">Here's what's happening with your suppliers today.</div>
+      </div>
+      <a class="btn btn-green" href="{{ url_for('compare') }}">⇄ Compare prices now</a>
+    </div>
+  </div>
+
+  <!-- Alert banner if triggered -->
+  {% if triggered > 0 %}
+  <div class="alert-banner warning">
+    <span style="font-size:16px;">🔔</span>
+    <div class="alert-banner-text">
+      <strong>{{ triggered }} price alert{{ 's' if triggered > 1 else '' }} triggered</strong> —
+      one or more ingredients have crossed your thresholds.
+      <a href="{{ url_for('alerts_page') }}" style="color:var(--rust);font-weight:600;margin-left:4px;">Review now →</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Metrics -->
+  <div class="metric-row" id="metrics">
+    <div class="metric">
+      <div class="metric-label">Suppliers tracked</div>
+      <div class="metric-val" style="color:var(--forest);" id="m-suppliers">—</div>
+      <div class="metric-sub">across Florida</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Ingredients tracked</div>
+      <div class="metric-val" style="color:var(--blue);" id="m-items">—</div>
+      <div class="metric-sub">with live pricing</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Active alerts</div>
+      <div class="metric-val" style="color:{% if triggered > 0 %}var(--rust){% else %}var(--green){% endif %};">{{ alerts|length }}</div>
+      <div class="metric-sub {% if triggered > 0 %}neg{% endif %}">
+        {% if triggered > 0 %}{{ triggered }} triggered{% else %}all clear{% endif %}
+      </div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Potential savings</div>
+      <div class="metric-val" style="color:var(--green);">$218</div>
+      <div class="metric-sub pos">↑ vs. current prices</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+    <!-- Active alerts -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Your price alerts</div>
+        <a href="{{ url_for('alerts_page') }}" style="font-size:11px;color:var(--green);font-weight:600;">Manage all →</a>
+      </div>
+      <div class="card-body" style="padding:0;">
+        {% if alerts %}
+          {% for alert in alerts %}
+          <div style="padding:12px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);">
+            <div style="width:8px;height:8px;border-radius:50%;background:{% if alert.alert_type=='above' %}var(--rust){% else %}var(--green){% endif %};flex-shrink:0;"></div>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:600;color:var(--text);">{{ alert.ingredient_name }}</div>
+              <div style="font-size:11px;color:var(--text3);">
+                Alert if {{ alert.alert_type }} ${{ "%.2f"|format(alert.threshold) }}/{{ alert.unit }}
+              </div>
+            </div>
+            <span class="tag {% if alert.alert_type=='above' %}tag-red{% else %}tag-green{% endif %}">
+              {% if alert.alert_type=='above' %}↑ above{% else %}↓ below{% endif %}
+            </span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="padding:32px;text-align:center;color:var(--text3);">
+            <div style="font-size:32px;margin-bottom:8px;">🔔</div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">No alerts set</div>
+            <div style="font-size:12px;">Set price thresholds to get notified when prices move.</div>
+            <a href="{{ url_for('alerts_page') }}" class="btn btn-green btn-sm" style="margin-top:12px;">Set up alerts</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Quick compare -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Quick price check</div>
+        <a href="{{ url_for('compare') }}" style="font-size:11px;color:var(--green);font-weight:600;">Full comparison →</a>
+      </div>
+      <div class="card-body">
+        <div style="margin-bottom:12px;">
+          <input class="form-input" id="quick-search" placeholder="Search any ingredient…" oninput="quickSearch(this.value)" autocomplete="off"/>
+        </div>
+        <div id="quick-results" style="min-height:120px;">
+          <div style="text-align:center;color:var(--text3);padding:32px 0;font-size:12px;">Type an ingredient to see current prices</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Getting started guide for new users -->
+  <div class="card" style="margin-top:16px;">
+    <div class="card-head">
+      <div class="card-title">Getting started</div>
+      <span style="font-size:11px;color:var(--text3);">3 steps to start saving</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;">
+      <div style="padding:20px;border-right:1px solid var(--border);text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">⇄</div>
+        <div style="font-size:14px;font-weight:700;color:var(--forest);margin-bottom:5px;">Compare prices</div>
+        <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:12px;">Search any ingredient and instantly see what every Florida supplier charges — ranked cheapest first.</div>
+        <a href="{{ url_for('compare') }}" class="btn btn-outline btn-sm">Compare now</a>
+      </div>
+      <div style="padding:20px;border-right:1px solid var(--border);text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">🔔</div>
+        <div style="font-size:14px;font-weight:700;color:var(--forest);margin-bottom:5px;">Set price alerts</div>
+        <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:12px;">Tell us your price limits. We'll notify you the moment a supplier crosses your threshold — up or down.</div>
+        <a href="{{ url_for('alerts_page') }}" class="btn btn-outline btn-sm">Set alerts</a>
+      </div>
+      <div style="padding:20px;text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">📞</div>
+        <div style="font-size:14px;font-weight:700;color:var(--forest);margin-bottom:5px;">Contact suppliers</div>
+        <div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:12px;">Click any supplier in the comparison table to see their contact info, ratings, and call them directly.</div>
+        <a href="{{ url_for('compare') }}" class="btn btn-outline btn-sm">Find suppliers</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Load stats
+fetch('/api/stats').then(r=>r.json()).then(d=>{
+  document.getElementById('m-suppliers').textContent = d.suppliers;
+  document.getElementById('m-items').textContent = d.items;
+});
+
+let qTimer;
+function quickSearch(val) {
+  clearTimeout(qTimer);
+  const res = document.getElementById('quick-results');
+  if (!val.trim()) {
+    res.innerHTML = '<div style="text-align:center;color:var(--text3);padding:32px 0;font-size:12px;">Type an ingredient to see current prices</div>';
+    return;
+  }
+  res.innerHTML = '<div class="spinner"></div>';
+  qTimer = setTimeout(()=>{
+    fetch(`/api/search?q=${encodeURIComponent(val)}`)
+      .then(r=>r.json())
+      .then(items=>{
+        if(!items.length){
+          res.innerHTML='<div style="text-align:center;color:var(--text3);padding:32px 0;font-size:12px;">No results found</div>';
+          return;
+        }
+        const seen = new Set();
+        const unique = items.filter(i=>{ if(seen.has(i.item_name))return false;seen.add(i.item_name);return true;}).slice(0,4);
+        res.innerHTML = unique.map(i=>`
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:600;color:var(--text);">${i.item_name}</div>
+              <div style="font-size:11px;color:var(--text3);">${i.supplier_name} · ${i.city}</div>
+            </div>
+            <div style="font-size:16px;font-weight:700;color:var(--forest);">$${i.price.toFixed(2)}/${i.unit}</div>
+          </div>`).join('') +
+          (items.length > 4 ? `<div style="padding:8px 0 0;font-size:11px;color:var(--green);font-weight:600;cursor:pointer;" onclick="window.location='/compare?q=${encodeURIComponent(val)}'">See all ${items.length} results →</div>` : '');
+      });
+  }, 300);
+}
+</script>
+{% endblock %}
